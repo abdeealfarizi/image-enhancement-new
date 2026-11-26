@@ -10,13 +10,6 @@ _PC_CACHE = OrderedDict()
 _PC_CACHE_MAXSIZE = 4
 
 def _phase_congruency_cached(img):
-    """
-    Membungkus _phase_congruency dengan cache kecil (maksimal 4 entri).
-    Mencegah komputasi FFT yang mahal dihitung ulang saat citra yang sama
-    (mis. citra asli) dibandingkan lebih dari satu kali secara berurutan,
-    seperti pada app.py: calculate_metrics(original, clahe_res) lalu
-    calculate_metrics(original, nlm_res).
-    """
     key = (img.shape, img.tobytes())
     if key in _PC_CACHE:
         _PC_CACHE.move_to_end(key)

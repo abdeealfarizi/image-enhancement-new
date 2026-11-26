@@ -1,19 +1,3 @@
-"""
-Pilot test: bandingkan 3 skenario pemrosesan pada 1 citra uji.
-  1. CLAHE saja
-  2. CLAHE -> NLM   (pipeline utama skripsi, urutan sekarang)
-  3. NLM -> CLAHE   (skenario baru, urutan dibalik, usulan Pak Henhen)
-
-Semua dibandingkan terhadap citra ASLI (original) pakai 5 metrik:
-MSE, RMSE, PSNR, SSIM, FSIM.
-
-Cara pakai:
-1. Taruh skrip ini di folder root project (sejajar sama app.py)
-2. Ganti NAMA_FILE_CITRA di bawah sesuai nama file citra uji
-   (ambil salah satu dari 40 sampel di sampel_terpilih.csv)
-3. Jalankan: python pilot_test_nlm_clahe.py
-"""
-
 import sys
 import os
 import cv2
