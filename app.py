@@ -178,12 +178,30 @@ label, .stTextInput label {{
 }}
 
 /* ── Text Input (Search) ── */
-[data-testid="stTextInput"] > div > div {{
+[data-testid="stTextInput"] > div,
+[data-testid="stTextInput"] > div > div,
+[data-testid="stTextInput"] [data-baseweb="input"],
+[data-testid="stTextInput"] [data-baseweb="base-input"],
+[data-testid="stTextInput"] [data-baseweb="input"] > div,
+[data-testid="stTextInput"] [data-baseweb="input"] > span {{
     background-color: {t['surface']} !important;
-    border: 1px solid {t['border']} !important;
     color: {t['text']} !important;
 }}
+[data-testid="stTextInput"] [data-baseweb="input"] {{
+    border: 1px solid {t['border']} !important;
+    border-radius: 0.4rem !important;
+}}
+[data-testid="stTextInput"] [data-baseweb="base-input"] {{
+    border: none !important;
+}}
+[data-testid="stTextInput"] svg,
+[data-testid="stTextInput"] [data-testid="stIconMaterial"] {{
+    color: {t['subtext']} !important;
+    fill: {t['subtext']} !important;
+    background-color: transparent !important;
+}}
 [data-testid="stTextInput"] input {{
+    background-color: {t['surface']} !important;
     color: {t['text']} !important;
     -webkit-text-fill-color: {t['text']} !important;
 }}
@@ -530,11 +548,49 @@ if st.session_state['image_gallery']:
     render_galeri(st.session_state['image_gallery'])
 
     st.subheader("Log Data Akumulasi")
-    st.dataframe(st.session_state['data_log'].style.format({
+    format_dict = {
         ("CLAHE", "MSE"): "{:.4f}", ("CLAHE", "RMSE"): "{:.4f}", ("CLAHE", "PSNR"): "{:.4f}", ("CLAHE", "SSIM"): "{:.4f}", ("CLAHE", "FSIM"): "{:.4f}",
         ("CLAHE-NLM", "MSE"): "{:.4f}", ("CLAHE-NLM", "RMSE"): "{:.4f}", ("CLAHE-NLM", "PSNR"): "{:.4f}", ("CLAHE-NLM", "SSIM"): "{:.4f}", ("CLAHE-NLM", "FSIM"): "{:.4f}",
-        ("NLM-CLAHE", "MSE"): "{:.4f}", ("NLM-CLAHE", "RMSE"): "{:.4f}", ("NLM-CLAHE", "PSNR"): "{:.4f}", ("NLM-CLAHE", "SSIM"): "{:.4f}", ("NLM-CLAHE", "FSIM"): "{:.4f}"
-    }), use_container_width=True)
+        ("NLM-CLAHE", "MSE"): "{:.4f}", ("NLM-CLAHE", "RMSE"): "{:.4f}", ("NLM-CLAHE", "PSNR"): "{:.4f}", ("NLM-CLAHE", "SSIM"): "{:.4f}", ("NLM-CLAHE", "FSIM"): "{:.4f}",
+    }
+    styled_log = st.session_state['data_log'].style.format(format_dict)
+    if st.session_state['light_mode']:
+        html_table = styled_log.to_html()
+        st.markdown(f"""
+        <div style="overflow-x: auto; border: 1px solid {T['border']}; border-radius: 0.4rem; background-color: {T['surface']}; margin-bottom: 1rem;">
+            <style>
+                .log-table-light table {{
+                    width: 100%;
+                    border-collapse: collapse;
+                    font-size: 0.85rem;
+                    color: {T['text']};
+                    background-color: {T['surface']};
+                }}
+                .log-table-light th {{
+                    background-color: {T['sidebar_bg']};
+                    color: {T['text']};
+                    font-weight: 600;
+                    padding: 0.5rem 0.75rem;
+                    border: 1px solid {T['border']};
+                    text-align: center;
+                    white-space: nowrap;
+                }}
+                .log-table-light td {{
+                    padding: 0.45rem 0.75rem;
+                    border: 1px solid {T['border']};
+                    color: {T['text']};
+                    background-color: {T['surface']};
+                    white-space: nowrap;
+                }}
+                .log-table-light tbody tr:hover td {{
+                    background-color: {T['surface_hover']};
+                }}
+            </style>
+            <div class="log-table-light">{html_table}</div>
+        </div>
+        """, unsafe_allow_html=True)
+    else:
+        st.dataframe(styled_log, use_container_width=True)
 
     excel_data = generate_excel_buffer(st.session_state['data_log'])
     st.download_button(
