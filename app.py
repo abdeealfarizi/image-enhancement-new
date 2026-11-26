@@ -19,6 +19,94 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+# ── Theme state ──────────────────────────────────────────────────────────────
+if 'light_mode' not in st.session_state:
+    st.session_state['light_mode'] = False
+
+THEME_DARK = {
+    "bg":           "#000000",
+    "sidebar_bg":   "#0f1011",
+    "text":         "#ffffff",
+    "subtext":      "#9A9D8E",
+    "border":       "#3A3B31",
+    "primary":      "#008cff",
+    "axis_domain":  "#3A3B31",
+    "axis_label":   "#9A9D8E",
+    "axis_title":   "#9A9D8E",
+    "chart_title":  "#F2EFE6",
+}
+
+THEME_LIGHT = {
+    "bg":           "#F5F7FA",
+    "sidebar_bg":   "#E8ECF0",
+    "text":         "#1A1A2E",
+    "subtext":      "#555770",
+    "border":       "#C8CDD6",
+    "primary":      "#0066CC",
+    "axis_domain":  "#B0B5C0",
+    "axis_label":   "#555770",
+    "axis_title":   "#555770",
+    "chart_title":  "#1A1A2E",
+}
+
+T = THEME_LIGHT if st.session_state['light_mode'] else THEME_DARK
+
+def _inject_theme(t: dict):
+    """Inject CSS variables for the current theme."""
+    st.markdown(f"""
+<style>
+/* ── App background ── */
+[data-testid="stApp"] {{
+    background-color: {t['bg']} !important;
+    color: {t['text']} !important;
+}}
+/* ── Sidebar ── */
+[data-testid="stSidebar"] {{
+    background-color: {t['sidebar_bg']} !important;
+}}
+[data-testid="stSidebar"] * {{
+    color: {t['text']} !important;
+}}
+/* ── General text & headings ── */
+h1, h2, h3, h4, h5, h6,
+.stMarkdown p, .stCaption,
+label, .stTextInput label {{
+    color: {t['text']} !important;
+}}
+/* ── Metric cards ── */
+[data-testid="stMetricValue"],
+[data-testid="stMetricLabel"] {{
+    color: {t['text']} !important;
+}}
+[data-testid="metric-container"] {{
+    background-color: {t['sidebar_bg']} !important;
+    border: 1px solid {t['border']} !important;
+    border-radius: 0.4rem !important;
+}}
+/* ── Expander ── */
+[data-testid="stExpander"] {{
+    border: 1px solid {t['border']} !important;
+    background-color: {t['sidebar_bg']} !important;
+}}
+/* ── Dataframe ── */
+[data-testid="stDataFrame"] {{
+    background-color: {t['sidebar_bg']} !important;
+}}
+/* ── Info / warning boxes ── */
+[data-testid="stAlert"] {{
+    background-color: {t['sidebar_bg']} !important;
+    color: {t['text']} !important;
+}}
+/* ── Primary button accent ── */
+.stButton > button[kind="primary"] {{
+    background-color: {t['primary']} !important;
+    border-color: {t['primary']} !important;
+}}
+</style>
+""", unsafe_allow_html=True)
+
+_inject_theme(T)
+
 URUTAN_METRIK = ["MSE", "RMSE", "PSNR", "SSIM", "FSIM"]
 
 def _kolom_log_kosong():
@@ -87,15 +175,15 @@ def plot_histogram_interactive(image, title_label):
         background='transparent'
     ).configure_axis(
         grid=False,
-        domainColor='#3A3B31',
-        tickColor='#3A3B31',
-        labelColor='#9A9D8E',
-        titleColor='#9A9D8E',
+        domainColor=T['axis_domain'],
+        tickColor=T['axis_domain'],
+        labelColor=T['axis_label'],
+        titleColor=T['axis_title'],
         labelFontSize=10
     ).configure_view(
         strokeWidth=0
     ).configure_title(
-        color='#F2EFE6',
+        color=T['chart_title'],
         fontSize=13,
         anchor='middle',
         dy=-10
@@ -166,6 +254,19 @@ def render_galeri(gallery_data):
         st.warning("File tidak ditemukan.", icon=":material/search_off:")
 
 with st.sidebar:
+    # ── Light / Dark mode toggle ──────────────────────────────────────────────
+    icon_mode = ":material/light_mode:" if not st.session_state['light_mode'] else ":material/dark_mode:"
+    label_mode = "Light Mode" if not st.session_state['light_mode'] else "Dark Mode"
+    if st.button(
+        label_mode,
+        icon=icon_mode,
+        use_container_width=True,
+        help="Ganti tampilan antara mode terang dan gelap",
+    ):
+        st.session_state['light_mode'] = not st.session_state['light_mode']
+        st.rerun()
+
+    st.divider()
     st.subheader(":material/upload: Sumber Citra")
     uploaded_files = st.file_uploader(
         "Unggah Citra",
