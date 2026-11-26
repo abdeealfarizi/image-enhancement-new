@@ -24,12 +24,16 @@ if 'light_mode' not in st.session_state:
     st.session_state['light_mode'] = False
 
 THEME_DARK = {
+    "scheme":       "dark",
     "bg":           "#000000",
     "sidebar_bg":   "#0f1011",
+    "surface":      "#16181A",
+    "surface_hover":"#22252A",
     "text":         "#ffffff",
     "subtext":      "#9A9D8E",
     "border":       "#3A3B31",
     "primary":      "#008cff",
+    "primary_text": "#ffffff",
     "axis_domain":  "#3A3B31",
     "axis_label":   "#9A9D8E",
     "axis_title":   "#9A9D8E",
@@ -37,12 +41,16 @@ THEME_DARK = {
 }
 
 THEME_LIGHT = {
+    "scheme":       "light",
     "bg":           "#F5F7FA",
-    "sidebar_bg":   "#E8ECF0",
+    "sidebar_bg":   "#EAEFF5",
+    "surface":      "#FFFFFF",
+    "surface_hover":"#E2E8F0",
     "text":         "#1A1A2E",
     "subtext":      "#555770",
-    "border":       "#C8CDD6",
+    "border":       "#CBD5E1",
     "primary":      "#0066CC",
+    "primary_text": "#ffffff",
     "axis_domain":  "#B0B5C0",
     "axis_label":   "#555770",
     "axis_title":   "#555770",
@@ -52,55 +60,182 @@ THEME_LIGHT = {
 T = THEME_LIGHT if st.session_state['light_mode'] else THEME_DARK
 
 def _inject_theme(t: dict):
-    """Inject CSS variables for the current theme."""
+    """Inject CSS variables and component overrides for the current theme."""
     st.markdown(f"""
 <style>
-/* ── App background ── */
-[data-testid="stApp"] {{
+:root {{
+    color-scheme: {t['scheme']};
+}}
+
+/* ── App & Header background ── */
+[data-testid="stApp"],
+[data-testid="stAppViewContainer"] {{
     background-color: {t['bg']} !important;
     color: {t['text']} !important;
 }}
-/* ── Sidebar ── */
-[data-testid="stSidebar"] {{
-    background-color: {t['sidebar_bg']} !important;
-}}
-[data-testid="stSidebar"] * {{
+[data-testid="stHeader"] {{
+    background-color: {t['bg']} !important;
     color: {t['text']} !important;
 }}
+[data-testid="stHeader"] button,
+[data-testid="stHeader"] span,
+[data-testid="stHeader"] svg {{
+    color: {t['text']} !important;
+    fill: {t['text']} !important;
+}}
+
+/* ── Sidebar ── */
+[data-testid="stSidebar"],
+[data-testid="stSidebar"] > div:first-child {{
+    background-color: {t['sidebar_bg']} !important;
+    color: {t['text']} !important;
+}}
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3,
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] .stCaption {{
+    color: {t['text']} !important;
+}}
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {{
+    color: {t['subtext']} !important;
+}}
+
 /* ── General text & headings ── */
 h1, h2, h3, h4, h5, h6,
-.stMarkdown p, .stCaption,
+.stMarkdown p,
 label, .stTextInput label {{
     color: {t['text']} !important;
 }}
+[data-testid="stCaptionContainer"] p {{
+    color: {t['subtext']} !important;
+}}
+
+/* ── Buttons: Secondary & Download ── */
+[data-testid="stBaseButton-secondary"],
+.stButton > button:not([kind="primary"]),
+[data-testid="stDownloadButton"] > button {{
+    background-color: {t['surface']} !important;
+    color: {t['text']} !important;
+    border: 1px solid {t['border']} !important;
+}}
+[data-testid="stBaseButton-secondary"]:hover,
+.stButton > button:not([kind="primary"]):hover,
+[data-testid="stDownloadButton"] > button:hover {{
+    background-color: {t['surface_hover']} !important;
+    border-color: {t['primary']} !important;
+    color: {t['text']} !important;
+}}
+[data-testid="stBaseButton-secondary"] p,
+[data-testid="stBaseButton-secondary"] span,
+[data-testid="stDownloadButton"] button p,
+[data-testid="stDownloadButton"] button span {{
+    color: {t['text']} !important;
+}}
+
+/* ── Buttons: Primary ── */
+[data-testid="stBaseButton-primary"],
+.stButton > button[kind="primary"] {{
+    background-color: {t['primary']} !important;
+    border-color: {t['primary']} !important;
+    color: {t['primary_text']} !important;
+}}
+[data-testid="stBaseButton-primary"] p,
+[data-testid="stBaseButton-primary"] span,
+.stButton > button[kind="primary"] p,
+.stButton > button[kind="primary"] span {{
+    color: {t['primary_text']} !important;
+}}
+
+/* ── File Uploader Dropzone ── */
+[data-testid="stFileUploaderDropzone"] {{
+    background-color: {t['surface']} !important;
+    border: 1px dashed {t['border']} !important;
+    color: {t['text']} !important;
+}}
+[data-testid="stFileUploaderDropzoneInstructions"] div,
+[data-testid="stFileUploaderDropzoneInstructions"] span,
+[data-testid="stFileUploaderDropzoneInstructions"] small {{
+    color: {t['subtext']} !important;
+}}
+[data-testid="stFileUploaderDropzone"] svg {{
+    fill: {t['subtext']} !important;
+    color: {t['subtext']} !important;
+}}
+[data-testid="stFileUploaderDropzone"] button {{
+    background-color: {t['sidebar_bg']} !important;
+    color: {t['text']} !important;
+    border: 1px solid {t['border']} !important;
+}}
+[data-testid="stFileUploaderDropzone"] button:hover {{
+    background-color: {t['surface_hover']} !important;
+    border-color: {t['primary']} !important;
+}}
+[data-testid="stFileUploaderFileName"],
+[data-testid="stFileUploaderFile"] small {{
+    color: {t['text']} !important;
+}}
+
+/* ── Text Input (Search) ── */
+[data-testid="stTextInput"] > div > div {{
+    background-color: {t['surface']} !important;
+    border: 1px solid {t['border']} !important;
+    color: {t['text']} !important;
+}}
+[data-testid="stTextInput"] input {{
+    color: {t['text']} !important;
+    -webkit-text-fill-color: {t['text']} !important;
+}}
+[data-testid="stTextInput"] input::placeholder {{
+    color: {t['subtext']} !important;
+    -webkit-text-fill-color: {t['subtext']} !important;
+}}
+
 /* ── Metric cards ── */
 [data-testid="stMetricValue"],
 [data-testid="stMetricLabel"] {{
     color: {t['text']} !important;
 }}
-[data-testid="metric-container"] {{
-    background-color: {t['sidebar_bg']} !important;
+[data-testid="metric-container"],
+[data-testid="stMetric"] {{
+    background-color: {t['surface']} !important;
     border: 1px solid {t['border']} !important;
     border-radius: 0.4rem !important;
 }}
+
 /* ── Expander ── */
-[data-testid="stExpander"] {{
+[data-testid="stExpander"] details {{
     border: 1px solid {t['border']} !important;
-    background-color: {t['sidebar_bg']} !important;
+    background-color: {t['surface']} !important;
+    border-radius: 0.4rem !important;
 }}
-/* ── Dataframe ── */
-[data-testid="stDataFrame"] {{
-    background-color: {t['sidebar_bg']} !important;
-}}
-/* ── Info / warning boxes ── */
-[data-testid="stAlert"] {{
-    background-color: {t['sidebar_bg']} !important;
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary p,
+[data-testid="stExpander"] summary span,
+[data-testid="stExpander"] summary svg {{
     color: {t['text']} !important;
 }}
-/* ── Primary button accent ── */
-.stButton > button[kind="primary"] {{
-    background-color: {t['primary']} !important;
-    border-color: {t['primary']} !important;
+
+/* ── Dataframe & Alerts ── */
+[data-testid="stDataFrame"] {{
+    background-color: {t['surface']} !important;
+}}
+[data-testid="stAlert"] {{
+    background-color: {t['surface']} !important;
+    border: 1px solid {t['border']} !important;
+    color: {t['text']} !important;
+}}
+[data-testid="stAlert"] p {{
+    color: {t['text']} !important;
+}}
+
+/* ── Slider & Checkbox ── */
+[data-testid="stSlider"] [data-testid="stThumbValue"] {{
+    color: {t['primary']} !important;
+}}
+[data-testid="stCheckbox"] label p {{
+    color: {t['text']} !important;
 }}
 </style>
 """, unsafe_allow_html=True)
