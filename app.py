@@ -234,6 +234,25 @@ label, .stTextInput label {{
 [data-testid="stExpander"] summary svg {{
     color: {t['text']} !important;
 }}
+[data-testid="stExpander"] summary {{
+    background-color: {t['surface']} !important;
+}}
+[data-testid="stExpander"] summary:hover {{
+    background-color: {t['surface_hover']} !important;
+}}
+
+/* ── Progress text & bar ── */
+[data-testid="stText"],
+[data-testid="stText"] div,
+[data-testid="stText"] span {{
+    color: {t['text']} !important;
+}}
+[data-testid="stProgress"] [role="progressbar"] > div {{
+    background-color: {t['border']} !important;
+}}
+[data-testid="stProgress"] [role="progressbar"] > div > div {{
+    background-color: {t['primary']} !important;
+}}
 
 /* ── Dataframe & Alerts ── */
 [data-testid="stDataFrame"] {{
@@ -320,7 +339,7 @@ def plot_histogram_interactive(image, title_label):
     chart = alt.Chart(df_hist).mark_line(opacity=0.9, strokeWidth=2.0).encode(
         x=alt.X('Nilai Piksel', title='Nilai Piksel'),
         y=alt.Y('Frekuensi', title='Frekuensi'),
-        color=alt.Color('Saluran', scale=alt.Scale(domain=list(saluran_warna), range=[warna_saluran[s] for s in saluran_warna]), legend=alt.Legend(title="Saluran")),
+        color=alt.Color('Saluran', scale=alt.Scale(domain=list(saluran_warna), range=[warna_saluran[s] for s in saluran_warna]), legend=alt.Legend(title="Saluran", labelColor=T['axis_label'], titleColor=T['axis_title'])),
         tooltip=['Saluran', 'Nilai Piksel', 'Frekuensi']
     ).properties(
         title=title_label,
@@ -407,19 +426,6 @@ def render_galeri(gallery_data):
         st.warning("File tidak ditemukan.", icon=":material/search_off:")
 
 with st.sidebar:
-    # ── Light / Dark mode toggle ──────────────────────────────────────────────
-    icon_mode = ":material/light_mode:" if not st.session_state['light_mode'] else ":material/dark_mode:"
-    label_mode = "Light Mode" if not st.session_state['light_mode'] else "Dark Mode"
-    if st.button(
-        label_mode,
-        icon=icon_mode,
-        use_container_width=True,
-        help="Ganti tampilan antara mode terang dan gelap",
-    ):
-        st.session_state['light_mode'] = not st.session_state['light_mode']
-        st.rerun()
-
-    st.divider()
     st.subheader(":material/upload: Sumber Citra")
     uploaded_files = st.file_uploader(
         "Unggah Citra",
@@ -444,7 +450,7 @@ with st.sidebar:
         reset_data()
 
 #logo
-col1, col2 = st.columns([1, 15], vertical_alignment="center")
+col1, col2, col3 = st.columns([1, 12, 2], vertical_alignment="center")
 
 with col1:
     st.image("logo.png", width=60)
@@ -452,6 +458,19 @@ with col1:
 with col2:
     st.markdown("# Image Enhancement")
     st.caption("Low-light Image Enhancement Using CLAHE, CLAHE-NLM and NLM-CLAHE")
+
+with col3:
+    # ── Light / Dark mode toggle (kanan atas) ────────────────────────────────
+    icon_mode = ":material/light_mode:" if not st.session_state['light_mode'] else ":material/dark_mode:"
+    label_mode = "Light" if not st.session_state['light_mode'] else "Dark"
+    if st.button(
+        label_mode,
+        icon=icon_mode,
+        use_container_width=True,
+        help="Ganti tampilan antara mode terang dan gelap",
+    ):
+        st.session_state['light_mode'] = not st.session_state['light_mode']
+        st.rerun()
 #logo
 
 if run_btn:
